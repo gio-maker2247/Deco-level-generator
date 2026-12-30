@@ -79,8 +79,17 @@ namespace {
         auto color = styleColor(style);
 
         // Preserve the original serialized level before adding anything.
+        auto original = std::string(editor->m_level->m_levelString.c_str());
+        auto lastSource = mod->getSavedValue<std::string>("last-generated-source", "");
+        if (!lastSource.empty() && lastSource == original) {
+            FLAlertLayer::create(
+                "DECO LEVEL GENERATOR",
+                "This exact layout has already been decorated in this editor session. Avoid generating twice.",
+                "OK"
+            )->show();
+            return;
+        }
         if (mod->getSettingValue<bool>("backup")) {
-            auto original = std::string(editor->m_level->m_levelString.c_str());
             mod->setSavedValue<std::string>("original-level-backup", original);
             mod->setSavedValue<std::string>("original-level-name",
                 std::string(editor->m_level->m_levelName.c_str()));
@@ -166,6 +175,8 @@ namespace {
                 ++cloudIndex;
             }
         }
+
+        mod->setSavedValue<std::string>("last-generated-source", original);
 
         auto message = fmt::format(
             "Decoration pass completed.\n\nStyle: {}\nDetail: {}\nObjects analyzed: {}\nDecorative objects added: {}\n\nGameplay objects were not moved or replaced. Check the level before saving.",
