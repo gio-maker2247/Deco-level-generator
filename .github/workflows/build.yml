@@ -1,5 +1,9 @@
 name: Build Deco Level Generator
 
+concurrency:
+  group: deco-level-generator-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
