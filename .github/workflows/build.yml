@@ -1,0 +1,31 @@
+name: Build Deco Level Generator
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [android32, android64]
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          target: ${{ matrix.target }}
+          upload: true
+
+  merge:
+    name: Merge Android builds
+    runs-on: ubuntu-latest
+    needs: [build]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod-docker/merge@v1
+        with:
+          upload: true
