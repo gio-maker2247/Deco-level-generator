@@ -6,7 +6,7 @@
   },
   "id": "gio-maker2247.deco-level-generator",
   "name": "Deco Level Generator",
-  "version": "v0.2.0",
+  "version": "v0.2.1",
   "developer": "gio-maker2247",
   "description": "Analyze a Geometry Dash layout and generate safe, coordinated decoration.",
   "settings": {
