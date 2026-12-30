@@ -1,51 +1,40 @@
 # Deco Level Generator
 
-A Geode mod for Geometry Dash, targeting Android first.
+A Geometry Dash Geode mod targeting Android first.
 
-## Goal
+## Current build: v0.2.1
 
-Turn an existing, playable level layout into a fully decorated level while preserving its original gameplay.
+The current Android 64-bit build provides an early automatic decoration pass:
 
-## Planned full feature set
+- Reads the editor's existing object list.
+- Adds passable visual details to standard block objects.
+- Adds passable decorative spike overlays.
+- Adds slope/ramp highlights using the existing object's rotation.
+- Adds a simple cloud-and-glow background atmosphere across the level.
+- Offers Modern, Cyberpunk, Fantasy, Anime, and Glow color themes.
+- Offers Normal, Featured, Epic, and Legendary decoration-density presets.
+- Lets the user enable or disable blocks, spikes, ramps, and background decoration separately.
+- Stores the original serialized level string when the backup option is enabled.
+- Prevents an immediate second generation pass on the same unchanged editor layout.
 
-- Inspect the level and distinguish gameplay objects from existing decoration.
-- Decorate blocks with internal and external details.
-- Give spikes and ramps their own shape-aware designs.
-- Generate a coordinated background and atmosphere.
-- Offer selectable visual styles and quality/detail presets.
-- Preserve gameplay positions and collision behavior.
-- Keep the original level recoverable before applying generated decoration.
+## Important limitations
 
-## Safety rules
+This is an early prototype, not the finished intelligent decorator. The current generator uses a small set of existing Geometry Dash decorative object IDs and simple placement rules. It does not yet understand every custom block shape, every object type, level-wide art direction, or complex background composition.
 
-- Never move, replace, or alter gameplay objects as part of decoration.
-- Generated decorative objects must not interfere with collisions or gameplay.
-- Never overwrite the original level without a recoverable backup.
-- Use only valid Geometry Dash object IDs and supported game assets.
+The original level string is stored as a Geode saved value, but a user-facing restore/rollback interface is not implemented yet. Always duplicate your level before testing and inspect the generated result before saving over your original.
 
-## Current implementation
+The mod does not guarantee Featured, Epic, or Legendary ratings. Those remain editorial decisions.
 
-**v0.1.0 is a development foundation, not the finished generator.**
+## Build target
 
-- Adds a `DECO LEVEL` entry point inside the level editor.
-- Reads the editor's object list and reports how many objects were detected.
-- Does not yet generate block, spike, ramp, or background decoration.
+- Geode SDK: 6.2.0
+- Geometry Dash: 2.2091
+- Current package: Android 64-bit
 
-## Build
+## Next development stages
 
-GitHub Actions is configured to build Android 32-bit and 64-bit packages and merge them into a Geode package.
-
-The project currently targets Geode SDK `v6.2.0` and Geometry Dash `2.2091`. The installed Geode loader version on the test tablet must be checked before treating a build as install-ready.
-
-## Development roadmap
-
-1. **Foundation and safe level inspection** — current stage.
-2. **Object classification** — gameplay, blocks, spikes, ramps, and existing decoration.
-3. **Block decoration engine** — internal and external visual detail.
-4. **Spike and ramp decoration** — dedicated shape-aware designs.
-5. **Background engine** — coordinated background and atmosphere.
-6. **Styles and quality presets** — visual themes and detail levels.
-7. **Apply, save, and recovery** — backup and safe application.
-8. **Android testing and optimization** — verify compatibility and large levels.
-
-A Featured, Epic, or Legendary rating cannot be guaranteed; those ratings remain editorial decisions.
+1. Improve block-shape recognition and richer block decoration.
+2. Improve spike and ramp-specific visual designs.
+3. Build a more coherent background generator based on level geometry and colors.
+4. Add a visible backup restore / undo workflow.
+5. Expand object classification and test on real Android levels.
