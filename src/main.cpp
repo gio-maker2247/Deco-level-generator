@@ -30,9 +30,19 @@ class $modify(DecoGeneratorEditorUI, EditorUI) {
 
         auto objects = m_editorLayer->m_objects;
         auto count = objects ? objects->count() : 0;
+        auto mod = Mod::get();
+
+        auto style = mod->getSettingValue<std::string>("style");
+        auto quality = mod->getSettingValue<std::string>("quality");
+        auto blocks = mod->getSettingValue<bool>("blocks") ? "ON" : "OFF";
+        auto spikes = mod->getSettingValue<bool>("spikes") ? "ON" : "OFF";
+        auto ramps = mod->getSettingValue<bool>("ramps") ? "ON" : "OFF";
+        auto background = mod->getSettingValue<bool>("background") ? "ON" : "OFF";
+        auto backup = mod->getSettingValue<bool>("backup") ? "ON" : "OFF";
+
         auto message = fmt::format(
-            "Level inspection completed.\n\nObjects detected: {}\n\nYour original gameplay has not been changed.\n\nDecoration generation is being developed.",
-            count
+            "LEVEL ANALYSIS\n\nObjects detected: {}\n\nSTYLE: {}\nDETAIL: {}\n\nBlocks: {}   Spikes: {}\nRamps: {}   Background: {}\nOriginal backup: {}\n\nNo gameplay objects have been changed. The decoration engine is still under development.",
+            count, style, quality, blocks, spikes, ramps, background, backup
         );
         FLAlertLayer::create("DECO LEVEL GENERATOR", message, "OK")->show();
     }
