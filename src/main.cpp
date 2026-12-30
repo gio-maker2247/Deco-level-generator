@@ -28,7 +28,7 @@ class $modify(DecoGeneratorEditorUI, EditorUI) {
             return;
         }
 
-        auto objects = m_editorLayer->getAllObjects();
+        auto objects = m_editorLayer->m_objects;
         auto count = objects ? objects->count() : 0;
         auto message = fmt::format(
             "Level inspection completed.\n\nObjects detected: {}\n\nYour original gameplay has not been changed.\n\nDecoration generation is being developed.",
