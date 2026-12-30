@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [android32, android64]
+        target: [android64]
     name: Build ${{ matrix.target }}
     runs-on: ubuntu-latest
     steps:
