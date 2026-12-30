@@ -2,7 +2,7 @@
 
 A Geometry Dash Geode mod targeting Android first.
 
-## Current build: v0.4.0 (build pending)
+## Current build: v0.4.0 (Android64 build triggered)
 
 The v0.4.0 source rewrites the decoration pass to create multi-part compositions using existing Geometry Dash visual objects:
 
@@ -17,7 +17,7 @@ Generated additions are marked passable and do not intentionally replace gamepla
 
 ## Important limitations
 
-This is a procedural decoration engine, not an AI artist. Object-ID recognition and the visual appearance of each vanilla sprite must be tested in Geometry Dash. Some sprites may overlap badly or look different at the chosen scale and rotation. The source has been updated, but v0.4.0 is not considered ready until the Android build succeeds and the result is tested in-game.
+This is a procedural decoration engine, not an AI artist. Object-ID recognition and the visual appearance of each vanilla sprite must be tested in Geometry Dash. Some sprites may overlap badly or look different at the chosen scale and rotation. The Android64 build is triggered automatically by this commit. The build must succeed before a package is delivered.
 
 The backup option stores the original serialized level string, but there is no user-facing restore interface yet. Duplicate your level before testing and do not overwrite the original.
 
