@@ -1,56 +1,19 @@
 {
   "geode": "6.2.0",
-  "gd": {
-    "android": "2.2091",
-    "win": "2.2091"
-  },
+  "gd": { "android": "2.2091", "win": "2.2091" },
   "id": "gio-maker2247.deco-level-generator",
   "name": "Deco Level Generator",
-  "version": "v0.3.0",
+  "version": "v0.4.0",
   "developer": "gio-maker2247",
-  "description": "Generate layered, style-coordinated decoration for blocks, spikes, ramps and the level background.",
+  "description": "Builds layered decoration from original Geometry Dash visual objects.",
   "settings": {
-    "general-title": {
-      "type": "title",
-      "name": "Decoration generator"
-    },
-    "style": {
-      "type": "string",
-      "name": "Visual style",
-      "default": "Modern",
-      "one-of": ["Modern", "Cyberpunk", "Fantasy", "Anime", "Glow"]
-    },
-    "quality": {
-      "type": "string",
-      "name": "Decoration detail",
-      "default": "Featured",
-      "one-of": ["Normal", "Featured", "Epic", "Legendary"],
-      "description": "Controls the amount of generated visual detail; it does not guarantee a RobTop rating."
-    },
-    "blocks": {
-      "type": "bool",
-      "name": "Decorate blocks",
-      "default": true
-    },
-    "spikes": {
-      "type": "bool",
-      "name": "Decorate spikes",
-      "default": true
-    },
-    "ramps": {
-      "type": "bool",
-      "name": "Decorate ramps",
-      "default": true
-    },
-    "background": {
-      "type": "bool",
-      "name": "Generate background decoration",
-      "default": true
-    },
-    "backup": {
-      "type": "bool",
-      "name": "Keep original level backup",
-      "default": true
-    }
+    "general-title": { "type": "title", "name": "Decoration generator" },
+    "style": { "type": "string", "name": "Visual style", "default": "Modern", "one-of": ["Modern", "Cyberpunk", "Fantasy", "Anime", "Glow"] },
+    "quality": { "type": "string", "name": "Decoration detail", "default": "Featured", "one-of": ["Normal", "Featured", "Epic", "Legendary"], "description": "Controls generated visual density; it does not guarantee a RobTop rating." },
+    "blocks": { "type": "bool", "name": "Decorate blocks", "default": true },
+    "spikes": { "type": "bool", "name": "Decorate spikes", "default": true },
+    "ramps": { "type": "bool", "name": "Decorate ramps", "default": true },
+    "background": { "type": "bool", "name": "Generate background decoration", "default": true },
+    "backup": { "type": "bool", "name": "Keep original level backup", "default": true }
   }
 }
