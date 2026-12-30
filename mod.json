@@ -8,5 +8,60 @@
   "name": "Deco Level Generator",
   "version": "v0.1.0",
   "developer": "gio-maker2247",
-  "description": "Analyze a Geometry Dash layout and generate safe, coordinated decoration."
+  "description": "Analyze a Geometry Dash layout and generate safe, coordinated decoration.",
+  "settings": {
+    "general-title": {
+      "type": "title",
+      "name": "Decoration generator"
+    },
+    "style": {
+      "type": "string",
+      "name": "Visual style",
+      "default": "Modern",
+      "one-of": [
+        "Modern",
+        "Cyberpunk",
+        "Fantasy",
+        "Anime",
+        "Glow"
+      ]
+    },
+    "quality": {
+      "type": "string",
+      "name": "Decoration detail",
+      "default": "Featured",
+      "one-of": [
+        "Normal",
+        "Featured",
+        "Epic",
+        "Legendary"
+      ],
+      "description": "This controls decoration density; it does not guarantee a RobTop rating."
+    },
+    "blocks": {
+      "type": "bool",
+      "name": "Decorate blocks",
+      "default": true
+    },
+    "spikes": {
+      "type": "bool",
+      "name": "Decorate spikes",
+      "default": true
+    },
+    "ramps": {
+      "type": "bool",
+      "name": "Decorate ramps",
+      "default": true
+    },
+    "background": {
+      "type": "bool",
+      "name": "Generate background decoration",
+      "default": true
+    },
+    "backup": {
+      "type": "bool",
+      "name": "Keep original level backup",
+      "default": true
+    }
+  }
 }
