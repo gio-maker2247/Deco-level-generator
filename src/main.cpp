@@ -167,7 +167,6 @@ namespace {
             }
         }
 
-        editor->m_editorUI->updateButtons();
         auto message = fmt::format(
             "Decoration pass completed.\n\nStyle: {}\nDetail: {}\nObjects analyzed: {}\nDecorative objects added: {}\n\nGameplay objects were not moved or replaced. Check the level before saving.",
             style, quality, editor->m_objects->count(), generated
