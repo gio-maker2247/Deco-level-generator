@@ -6,9 +6,9 @@
   },
   "id": "gio-maker2247.deco-level-generator",
   "name": "Deco Level Generator",
-  "version": "v0.2.1",
+  "version": "v0.3.0",
   "developer": "gio-maker2247",
-  "description": "Analyze a Geometry Dash layout and generate safe, coordinated decoration.",
+  "description": "Generate layered, style-coordinated decoration for blocks, spikes, ramps and the level background.",
   "settings": {
     "general-title": {
       "type": "title",
@@ -18,25 +18,14 @@
       "type": "string",
       "name": "Visual style",
       "default": "Modern",
-      "one-of": [
-        "Modern",
-        "Cyberpunk",
-        "Fantasy",
-        "Anime",
-        "Glow"
-      ]
+      "one-of": ["Modern", "Cyberpunk", "Fantasy", "Anime", "Glow"]
     },
     "quality": {
       "type": "string",
       "name": "Decoration detail",
       "default": "Featured",
-      "one-of": [
-        "Normal",
-        "Featured",
-        "Epic",
-        "Legendary"
-      ],
-      "description": "This controls decoration density; it does not guarantee a RobTop rating."
+      "one-of": ["Normal", "Featured", "Epic", "Legendary"],
+      "description": "Controls the amount of generated visual detail; it does not guarantee a RobTop rating."
     },
     "blocks": {
       "type": "bool",
