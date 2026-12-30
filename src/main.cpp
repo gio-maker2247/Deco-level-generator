@@ -81,40 +81,66 @@ namespace {
     void blockArtwork(LevelEditorLayer* e, Target const& t, ccColor3B a,
                       ccColor3B b, int tier, int& made) {
         auto add = [&](int id, float x, float y, float sc, float r,
-                       ccColor3B c, GLubyte op = 235) {
-            if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+r, c, op)) ++made;
+                       ccColor3B color, GLubyte alpha = 235) {
+            if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+r, color, alpha)) ++made;
         };
 
-        // Four-piece original highlight frame; it frames the face instead of
-        // dropping one square in its centre.
-        add(227, -10, 10, .72f, 0, b);
-        add(227, 10, 10, .72f, 90, b);
-        add(227, -10, -10, .72f, 270, b);
-        add(227, 10, -10, .72f, 180, b);
+        // Build a small, readable graphic panel on the block face.  All
+        // pieces are vanilla GD decoration objects; none changes collision.
+        // The face texture is kept behind the frame and the accents.
+        add(233, 0, 0, .66f, 0, a, 205);        // decorative light-brick field
+        add(245, 0, 0, .48f, 0, b, 145);       // dark inset texture
 
-        // Real GD decorative textures layered across the block face.
-        add(233, 0, 0, .66f, 0, a, 210);       // decorative light-brick texture
-        add(157, 0, 0, .58f, 0, b, 175);       // wavy decoration
-        add(229, 0, 0, .48f, 0, b, 220);       // hexagonal pipe motif
+        // Four-sided square-pipe frame, plus separate edge rails.  This
+        // gives the block a designed silhouette instead of a lone center mark.
+        add(240, 0, 0, .82f, 0, b, 245);
+        add(237, 0, 10.5f, .66f, 0, a, 235);
+        add(237, 0, -10.5f, .66f, 0, a, 235);
+        add(237, -10.5f, 0, .66f, 90, a, 235);
+        add(237, 10.5f, 0, .66f, 90, a, 235);
+
+        // Corner brackets and angled highlights are placed around the face,
+        // not stacked into a white square at its centre.
+        add(238, -10, 10, .43f, 0, b);
+        add(238, 10, 10, .43f, 90, b);
+        add(238, 10, -10, .43f, 180, b);
+        add(238, -10, -10, .43f, 270, b);
+        add(227, -7, 7, .36f, 0, a);
+        add(227, 7, 7, .36f, 90, a);
+        add(227, 7, -7, .36f, 180, a);
+        add(227, -7, -7, .36f, 270, a);
+
+        // A compact center emblem and two side details complete the motif.
+        add(229, 0, 0, .40f, 0, b, 220);
+        add(231, -8, 0, .34f, 0, a, 225);
+        add(231, 8, 0, .34f, 0, b, 225);
 
         if (tier >= 2) {
-            add(228, -8, 8, .52f, 0, b);
-            add(228, 8, -8, .52f, 180, b);
-            add(245, 0, 0, .42f, 0, a, 205);   // decorative black-brick texture
-            add(50, -9, -9, .24f, 0, b, 210);  // pulsing filled circle motif
-            add(53, 9, 9, .22f, 0, b, 220);    // diamond motif
+            // Featured: layered inner border and a cross-panel texture.
+            add(228, -8, 8, .38f, 0, a);
+            add(228, 8, 8, .38f, 90, b);
+            add(228, 8, -8, .38f, 180, a);
+            add(228, -8, -8, .38f, 270, b);
+            add(157, 0, 0, .34f, 0, a, 170);
+            add(236, 0, 0, .25f, 0, b, 230);
         }
         if (tier >= 3) {
-            add(85, -12, 12, .28f, 0, b, 220); // small gear
-            add(87, 12, -12, .32f, 0, a, 220);
-            add(236, 0, 0, .30f, 0, b, 210);   // hollow circle
-            add(242, -11, 0, .38f, 270, b, 240);
-            add(242, 11, 0, .38f, 90, b, 240);
+            // Epic: extra mechanical details aligned to the four edges.
+            add(85, -9, 0, .22f, 0, b, 220);
+            add(87, 9, 0, .22f, 0, a, 220);
+            add(242, 0, 10, .30f, 0, b, 230);
+            add(242, 0, -10, .30f, 180, b, 230);
+            add(241, -10, 0, .38f, 90, a, 225);
+            add(241, 10, 0, .38f, 270, a, 225);
         }
         if (tier >= 4) {
-            add(86, 0, 0, .24f, 0, b, 235);
-            add(54, -12, 12, .20f, 0, b, 230);
-            add(52, 12, -12, .20f, 0, a, 230);
+            // Legendary: a second fine outline and four luminous corner pins.
+            add(240, 0, 0, .98f, 0, a, 150);
+            add(227, -11, 11, .26f, 0, b, 250);
+            add(227, 11, 11, .26f, 90, b, 250);
+            add(227, 11, -11, .26f, 180, b, 250);
+            add(227, -11, -11, .26f, 270, b, 250);
+            add(236, 0, 0, .16f, 0, a, 235);
         }
     }
 
