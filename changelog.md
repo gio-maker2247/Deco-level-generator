@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0
+- Expanded block recognition beyond object ID 1 to common solid block families.
+- Reworked block decoration into a layered face treatment with corner marks, inset details and style accent colors.
+- Added more substantial spike and ramp overlays.
+- Replaced the fixed-height cloud pass with a repeating background composition distributed across the detected level width and vertical range.
+- Generation report now shows how many blocks, spikes and ramps were processed.
+- Generated visual objects remain passable; this is an improved prototype and still requires in-game testing.
+
 ## v0.2.1
 - Prevents repeated generation from the same unchanged editor layout.
 
