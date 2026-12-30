@@ -2,279 +2,264 @@
 #include <Geode/modify/EditorUI.hpp>
 #include <algorithm>
 #include <vector>
+#include <string>
 
 using namespace geode::prelude;
 
 namespace {
-    struct DecoTarget {
-        int kind;
-        CCPoint position;
-        float rotation;
-    };
+    struct Target { int kind; CCPoint pos; float rotation; };
 
-    bool isSpikeObject(int id) {
+    // Vanilla object IDs checked against the Geometry Dash object catalogue.
+    // These are decoration sprites / visual block families, not custom IDs.
+    bool isSpike(int id) {
         switch (id) {
-            case 8: case 39: case 144: case 145:
-            case 151: case 152: case 153:
-            case 177: case 178: case 179:
-            case 191: case 198: case 199:
-            case 392: case 393: case 458: case 459:
+            case 8: case 39: case 144: case 145: case 177: case 178: case 179:
+            case 191: case 198: case 199: case 392: case 393: case 458: case 459:
                 return true;
-            default:
-                return false;
+            default: return false;
         }
     }
 
-    bool isRampObject(int id) {
+    bool isRamp(int id) {
         switch (id) {
-            case 289: case 291: case 294: case 295:
-            case 296: case 297: case 305: case 307:
-            case 324: case 325: case 326: case 327:
-            case 328: case 329: case 349: case 351:
-            case 358: case 371: case 372: case 373:
-            case 374: case 730: case 731: case 732:
-            case 733: case 762: case 763: case 771:
-            case 772: case 877: case 878: case 888:
-            case 889: case 895: case 896:
+            case 289: case 291: case 294: case 295: case 296: case 297:
+            case 305: case 307: case 324: case 325: case 326: case 327:
+            case 328: case 329: case 349: case 351: case 358:
+            case 371: case 372: case 373: case 374:
                 return true;
-            default:
-                return false;
+            default: return false;
         }
     }
 
-    // The basic solid block families used by the editor. Keep hazards and
-    // decoration IDs out of this list so they are not treated as block faces.
-    bool isBlockObject(int id) {
+    bool isBlock(int id) {
+        // Explicit common solid block families. Excludes portals, hazards,
+        // triggers, clouds, gears and decorative-only object families.
         static const std::vector<int> ids = {
-            1,2,3,4,5,6,7,
-            9,10,11,12,13,14,15,16,17,18,19,
-            21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,
-            40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,
-            58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,
-            76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,
-            94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,
-            109,110,111,112,113,114,115,116,117,118,119,120
+            1,2,3,4,5,6,7,40,62,63,64,65,66,68,69,70,71,72,73,74,75,
+            76,77,78,80,81,82,83,90,91,92,93,94,95,96,
+            113,114,115,116,117,118,119,120,121,122,143,
+            160,161,162,163,164,165,166,167,168,169,
+            170,171,172,173,174,175,176,192,193,194,195,196,197,
+            207,208,209,210,211,212,213,215,219,220,
+            233,234,235,245,246,247,248,249,250,251,252,253,
+            255,256,257,258,259,260,261,263,264,265,266,267,268,
+            269,270,271,272,273,274,275,277,278,279,280,281,282
         };
         return std::find(ids.begin(), ids.end(), id) != ids.end();
     }
 
-    ccColor3B styleColor(std::string const& style) {
-        if (style == "Cyberpunk") return {255, 55, 210};
-        if (style == "Fantasy") return {255, 190, 75};
-        if (style == "Anime") return {90, 180, 255};
-        if (style == "Glow") return {80, 255, 245};
-        return {90, 220, 190};
+    ccColor3B primary(std::string const& s) {
+        if (s == "Cyberpunk") return {255, 55, 210};
+        if (s == "Fantasy") return {255, 185, 65};
+        if (s == "Anime") return {80, 175, 255};
+        if (s == "Glow") return {65, 245, 225};
+        return {90, 225, 175};
+    }
+    ccColor3B secondary(std::string const& s) {
+        if (s == "Cyberpunk") return {65, 235, 255};
+        if (s == "Fantasy") return {255, 235, 155};
+        if (s == "Anime") return {255, 115, 190};
+        if (s == "Glow") return {235, 255, 255};
+        return {220, 255, 240};
     }
 
-    ccColor3B accentColor(std::string const& style) {
-        if (style == "Cyberpunk") return {80, 245, 255};
-        if (style == "Fantasy") return {255, 235, 160};
-        if (style == "Anime") return {255, 120, 190};
-        if (style == "Glow") return {235, 255, 255};
-        return {235, 255, 245};
+    GameObject* put(LevelEditorLayer* editor, int id, CCPoint p, float scale,
+                    float rotation, ccColor3B color, GLubyte alpha = 230) {
+        auto obj = editor->createObject(id, p, true);
+        if (!obj) return nullptr;
+        obj->m_isPassable = true;
+        obj->m_isDecoration = true;
+        obj->m_isDecoration2 = true;
+        obj->setScale(scale);
+        obj->setRotation(rotation);
+        obj->setObjectColor(color);
+        obj->setGlowColor(color);
+        obj->setOpacity(alpha);
+        return obj;
     }
 
-    GameObject* addSafeDecoration(LevelEditorLayer* editor, int objectID, CCPoint pos,
-                                  float scale, float rotation, ccColor3B color,
-                                  GLubyte opacity = 210) {
-        auto deco = editor->createObject(objectID, pos, true);
-        if (!deco) return nullptr;
-        deco->m_isPassable = true;
-        deco->m_isDecoration = true;
-        deco->m_isDecoration2 = true;
-        deco->setScale(scale);
-        deco->setRotation(rotation);
-        deco->setObjectColor(color);
-        deco->setGlowColor(color);
-        deco->setOpacity(opacity);
-        return deco;
-    }
-
-    void decorateBlock(LevelEditorLayer* editor, DecoTarget const& t,
-                       ccColor3B main, ccColor3B accent, int detail, int& count) {
-        // A visible layered face: inset plate, four corner marks and a bright
-        // diagonal highlight. Every generated part is passable.
-        auto add = [&](int id, float dx, float dy, float scale, float rot,
-                       ccColor3B color, GLubyte alpha) {
-            if (addSafeDecoration(editor, id,
-                {t.position.x + dx, t.position.y + dy}, scale, rot, color, alpha)) ++count;
+    void blockArtwork(LevelEditorLayer* e, Target const& t, ccColor3B a,
+                      ccColor3B b, int tier, int& made) {
+        auto add = [&](int id, float x, float y, float sc, float r,
+                       ccColor3B c, GLubyte op = 235) {
+            if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+r, c, op)) ++made;
         };
 
-        add(207, 0.f, 0.f, 0.62f, t.rotation, main, 220);
-        add(227, -10.f, 10.f, 0.42f, t.rotation, accent, 245);
-        add(227, 10.f, 10.f, 0.42f, t.rotation + 90.f, accent, 245);
-        add(227, -10.f, -10.f, 0.42f, t.rotation + 270.f, accent, 245);
-        add(227, 10.f, -10.f, 0.42f, t.rotation + 180.f, accent, 245);
+        // Four-piece original highlight frame; it frames the face instead of
+        // dropping one square in its centre.
+        add(227, -10, 10, .72f, 0, b);
+        add(227, 10, 10, .72f, 90, b);
+        add(227, -10, -10, .72f, 270, b);
+        add(227, 10, -10, .72f, 180, b);
 
-        if (detail >= 2) {
-            add(207, 0.f, 0.f, 0.22f, t.rotation, accent, 255);
-            add(227, 0.f, 12.f, 0.30f, t.rotation, accent, 235);
-            add(227, 0.f, -12.f, 0.30f, t.rotation + 180.f, accent, 235);
+        // Real GD decorative textures layered across the block face.
+        add(233, 0, 0, .66f, 0, a, 210);       // decorative light-brick texture
+        add(157, 0, 0, .58f, 0, b, 175);       // wavy decoration
+        add(229, 0, 0, .48f, 0, b, 220);       // hexagonal pipe motif
+
+        if (tier >= 2) {
+            add(228, -8, 8, .52f, 0, b);
+            add(228, 8, -8, .52f, 180, b);
+            add(245, 0, 0, .42f, 0, a, 205);   // decorative black-brick texture
+            add(50, -9, -9, .24f, 0, b, 210);  // pulsing filled circle motif
+            add(53, 9, 9, .22f, 0, b, 220);    // diamond motif
         }
-        if (detail >= 3) {
-            add(207, -7.f, 0.f, 0.18f, t.rotation, accent, 245);
-            add(207, 7.f, 0.f, 0.18f, t.rotation, accent, 245);
-            add(227, -12.f, 0.f, 0.24f, t.rotation + 270.f, accent, 245);
-            add(227, 12.f, 0.f, 0.24f, t.rotation + 90.f, accent, 245);
+        if (tier >= 3) {
+            add(85, -12, 12, .28f, 0, b, 220); // small gear
+            add(87, 12, -12, .32f, 0, a, 220);
+            add(236, 0, 0, .30f, 0, b, 210);   // hollow circle
+            add(242, -11, 0, .38f, 270, b, 240);
+            add(242, 11, 0, .38f, 90, b, 240);
         }
-        if (detail >= 4) {
-            add(1887, 0.f, 0.f, 0.32f, 0.f, accent, 180);
-            add(227, -8.f, 8.f, 0.22f, t.rotation + 45.f, {255,255,255}, 255);
-            add(227, 8.f, -8.f, 0.22f, t.rotation + 225.f, {255,255,255}, 255);
+        if (tier >= 4) {
+            add(86, 0, 0, .24f, 0, b, 235);
+            add(54, -12, 12, .20f, 0, b, 230);
+            add(52, 12, -12, .20f, 0, a, 230);
         }
     }
 
-    void decorateSpike(LevelEditorLayer* editor, DecoTarget const& t,
-                       ccColor3B main, ccColor3B accent, int detail, int& count) {
-        if (addSafeDecoration(editor, 20, t.position, 0.88f, t.rotation, main, 235)) ++count;
-        if (addSafeDecoration(editor, 227,
-            {t.position.x, t.position.y + 7.f}, 0.48f, t.rotation, accent, 245)) ++count;
-        if (detail >= 3) {
-            if (addSafeDecoration(editor, 227,
-                {t.position.x - 6.f, t.position.y - 5.f}, 0.30f, t.rotation - 18.f,
-                accent, 230)) ++count;
-            if (addSafeDecoration(editor, 227,
-                {t.position.x + 6.f, t.position.y - 5.f}, 0.30f, t.rotation + 18.f,
-                accent, 230)) ++count;
+    void spikeArtwork(LevelEditorLayer* e, Target const& t, ccColor3B a,
+                      ccColor3B b, int tier, int& made) {
+        auto add = [&](int id, float x, float y, float sc, float rot, ccColor3B c) {
+            if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+rot, c, 235)) ++made;
+        };
+        add(216, 0, 0, .86f, 0, a);             // vanilla colored spike overlay
+        add(227, -5, 5, .42f, 0, b);
+        add(227, 5, 5, .42f, 90, b);
+        if (tier >= 2) {
+            add(18, 0, -4, .45f, 0, b);         // decorative spike cluster
+            add(51, 0, 8, .20f, 0, b);
         }
+        if (tier >= 3) {
+            add(151, -7, -3, .25f, -12, a);
+            add(153, 7, -3, .25f, 12, b);
+        }
+        if (tier >= 4) add(236, 0, 3, .28f, 0, b);
     }
 
-    void decorateRamp(LevelEditorLayer* editor, DecoTarget const& t,
-                      ccColor3B main, ccColor3B accent, int detail, int& count) {
-        for (int i = 0; i < (detail >= 3 ? 4 : 2); ++i) {
-            float offset = -10.f + static_cast<float>(i) * 7.f;
-            if (addSafeDecoration(editor, 227,
-                {t.position.x + offset, t.position.y + offset * 0.45f},
-                0.62f, t.rotation, i % 2 ? accent : main, 235)) ++count;
+    void rampArtwork(LevelEditorLayer* e, Target const& t, ccColor3B a,
+                     ccColor3B b, int tier, int& made) {
+        auto add = [&](int id, float x, float y, float sc, float rot, ccColor3B c) {
+            if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+rot, c, 230)) ++made;
+        };
+        // Follow the diagonal slope with a row of original highlight sprites.
+        int pieces = tier >= 3 ? 5 : 3;
+        for (int i=0; i<pieces; ++i) {
+            float d = -13.f + i * (26.f / (pieces-1));
+            add(227, d, d*.72f, .52f, 0, (i%2) ? b : a);
         }
-        if (detail >= 2) {
-            if (addSafeDecoration(editor, 207, t.position, 0.28f,
-                t.rotation, accent, 210)) ++count;
+        add(229, 0, 0, .42f, 0, b);
+        if (tier >= 2) {
+            add(157, 0, 0, .38f, 0, a);
+            add(228, -8, 6, .38f, 0, b);
         }
+        if (tier >= 4) add(87, 8, -5, .25f, 0, b);
     }
 
-    void runDecoration(LevelEditorLayer* editor) {
+    void generate(LevelEditorLayer* editor) {
         if (!editor || !editor->m_objects || !editor->m_level) {
-            FLAlertLayer::create("DECO LEVEL GENERATOR", "No editable level was found.", "OK")->show();
+            FLAlertLayer::create("DECO LEVEL GENERATOR", "No editable level found.", "OK")->show();
             return;
         }
-
         auto mod = Mod::get();
         auto style = mod->getSettingValue<std::string>("style");
         auto quality = mod->getSettingValue<std::string>("quality");
-        auto main = styleColor(style);
-        auto accent = accentColor(style);
-
+        auto a = primary(style), b = secondary(style);
         auto original = std::string(editor->m_level->m_levelString.c_str());
-        auto lastSource = mod->getSavedValue<std::string>("last-generated-source", "");
-        if (!lastSource.empty() && lastSource == original) {
+
+        if (mod->getSavedValue<std::string>("last-source", "") == original) {
             FLAlertLayer::create("DECO LEVEL GENERATOR",
-                "This exact layout has already been decorated. Do not generate it twice.",
-                "OK")->show();
+                "This unchanged layout was already decorated. Avoid generating it twice.", "OK")->show();
             return;
         }
         if (mod->getSettingValue<bool>("backup")) {
-            mod->setSavedValue<std::string>("original-level-backup", original);
-            mod->setSavedValue<std::string>("original-level-name",
+            mod->setSavedValue<std::string>("original-backup", original);
+            mod->setSavedValue<std::string>("original-name",
                 std::string(editor->m_level->m_levelName.c_str()));
         }
 
-        std::vector<DecoTarget> targets;
-        float maxX = 0.f;
-        float minY = 0.f;
-        float maxY = 0.f;
-        auto existing = editor->m_objects->asExt<GameObject>();
-        for (auto object : existing) {
-            if (!object) continue;
-            const int id = object->m_objectID;
-            auto pos = object->getPosition();
-            maxX = std::max(maxX, pos.x);
-            minY = std::min(minY, pos.y);
-            maxY = std::max(maxY, pos.y);
-
-            if (isBlockObject(id) && mod->getSettingValue<bool>("blocks")) {
-                targets.push_back({1, pos, object->getRotation()});
-            } else if (isSpikeObject(id) && mod->getSettingValue<bool>("spikes")) {
-                targets.push_back({2, pos, object->getRotation()});
-            } else if (isRampObject(id) && mod->getSettingValue<bool>("ramps")) {
-                targets.push_back({3, pos, object->getRotation()});
-            }
+        int tier = quality == "Normal" ? 1 : quality == "Epic" ? 3 :
+                   quality == "Legendary" ? 4 : 2;
+        std::vector<Target> targets;
+        float maxX = 0.f, minY = 0.f, maxY = 0.f;
+        auto objects = editor->m_objects->asExt<GameObject>();
+        for (auto obj : objects) {
+            if (!obj) continue;
+            int id = obj->m_objectID;
+            auto p = obj->getPosition();
+            maxX = std::max(maxX, p.x);
+            minY = std::min(minY, p.y);
+            maxY = std::max(maxY, p.y);
+            if (mod->getSettingValue<bool>("blocks") && isBlock(id))
+                targets.push_back({1,p,obj->getRotation()});
+            else if (mod->getSettingValue<bool>("spikes") && isSpike(id))
+                targets.push_back({2,p,obj->getRotation()});
+            else if (mod->getSettingValue<bool>("ramps") && isRamp(id))
+                targets.push_back({3,p,obj->getRotation()});
         }
 
-        const int detail = quality == "Normal" ? 1 :
-                           quality == "Epic" ? 3 :
-                           quality == "Legendary" ? 4 : 2;
-        int generated = 0;
-        int blocksDone = 0, spikesDone = 0, rampsDone = 0;
-        for (auto const& target : targets) {
-            if (target.kind == 1) {
-                decorateBlock(editor, target, main, accent, detail, generated);
-                ++blocksDone;
-            } else if (target.kind == 2) {
-                decorateSpike(editor, target, main, accent, detail, generated);
-                ++spikesDone;
-            } else if (target.kind == 3) {
-                decorateRamp(editor, target, main, accent, detail, generated);
-                ++rampsDone;
-            }
+        int made=0, nb=0, ns=0, nr=0;
+        for (auto const& t : targets) {
+            if (t.kind==1) { blockArtwork(editor,t,a,b,tier,made); ++nb; }
+            if (t.kind==2) { spikeArtwork(editor,t,a,b,tier,made); ++ns; }
+            if (t.kind==3) { rampArtwork(editor,t,a,b,tier,made); ++nr; }
         }
 
-        // Fill the level's actual vertical space with a repeating layered
-        // backdrop, rather than placing a couple of clouds at a fixed height.
-        int backdrop = 0;
-        if (mod->getSettingValue<bool>("background") && maxX > 0.f) {
-            float low = std::min(minY - 120.f, 80.f);
-            float high = std::max(maxY + 180.f, 420.f);
-            float span = std::max(240.f, high - low);
-            for (float x = 120.f; x < maxX + 240.f; x += 150.f) {
-                int column = backdrop++;
-                float y = low + span * (0.25f + 0.12f * (column % 4));
-                if (addSafeDecoration(editor, 129 + (column % 3),
-                    {x, y}, 1.25f, 0.f, main, 95)) ++generated;
-                if (addSafeDecoration(editor, 227,
-                    {x + 42.f, y - 58.f}, 0.75f, -25.f, accent, 90)) ++generated;
-                if (detail >= 2) {
-                    if (addSafeDecoration(editor, 130 + (column % 2),
-                        {x + 65.f, y + 105.f}, 0.92f, 0.f, accent, 75)) ++generated;
-                    if (addSafeDecoration(editor, 1887,
-                        {x + 95.f, y - 100.f}, 0.48f, 0.f, accent, 115)) ++generated;
+        int sections=0;
+        if (mod->getSettingValue<bool>("background") && maxX>0.f) {
+            float bottom=std::min(minY-150.f, 30.f);
+            float top=std::max(maxY+190.f, 390.f);
+            float height=top-bottom;
+            for (float x=100.f; x<maxX+250.f; x+=190.f,++sections) {
+                float y=bottom+height*(.25f+.13f*(sections%4));
+                auto add=[&](int id,float dx,float dy,float sc,float rot,ccColor3B c,GLubyte op) {
+                    if (put(editor,id,{x+dx,y+dy},sc,rot,c,op)) ++made;
+                };
+                add(129,0,0,1.35f,0,a,105);
+                add(130,92,95,.95f,0,b,90);
+                add(131,-55,-80,.88f,0,a,95);
+                add(85,55,35,.72f,0,b,175);
+                add(86,-65,65,.48f,0,a,160);
+                add(41,20,115,.78f,0,b,170);
+                add(229,0,-115,.60f,0,a,125);
+                if (tier>=2) {
+                    add(48,110,-35,.82f,0,b,100);
+                    add(87,-95,120,.38f,0,b,190);
+                    add(54,35,155,.32f,0,a,200);
                 }
-                if (detail >= 3) {
-                    if (addSafeDecoration(editor, 227,
-                        {x + 95.f, y + 35.f}, 0.58f, 45.f, main, 105)) ++generated;
-                    if (addSafeDecoration(editor, 1887,
-                        {x + 18.f, y + 150.f}, 0.35f, 0.f, accent, 95)) ++generated;
+                if (tier>=3) {
+                    add(222,125,70,.70f,0,a,100);
+                    add(236,-115,-15,.38f,0,b,150);
+                    add(157,0,45,.60f,0,b,110);
+                }
+                if (tier>=4) {
+                    add(394,70,-75,.42f,0,b,180);
+                    add(405,-35,175,.35f,0,a,190);
                 }
             }
         }
 
-        mod->setSavedValue<std::string>("last-generated-source", original);
-        auto message = fmt::format(
-            "Decoration pass completed.\n\nStyle: {}\nDetail: {}\nBlocks decorated: {}\nSpikes decorated: {}\nRamps decorated: {}\nBackground sections: {}\nDecorative objects added: {}\n\nGameplay objects were not moved or replaced. Test on a copy before saving.",
-            style, quality, blocksDone, spikesDone, rampsDone, backdrop, generated
-        );
-        FLAlertLayer::create("DECO LEVEL GENERATOR", message, "OK")->show();
+        mod->setSavedValue<std::string>("last-source", original);
+        auto report=fmt::format(
+            "Style: {}\nDetail: {}\nBlocks: {}\nSpikes: {}\nRamps: {}\nBackground sections: {}\nOriginal GD visual objects added: {}\n\nAll generated objects are passable. Test on a duplicate level first.",
+            style,quality,nb,ns,nr,sections,made);
+        FLAlertLayer::create("DECO LEVEL GENERATOR",report,"OK")->show();
     }
 }
 
 class $modify(DecoGeneratorEditorUI, EditorUI) {
     bool init(LevelEditorLayer* editor) {
         if (!EditorUI::init(editor)) return false;
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
-        auto button = CCMenuItemSpriteExtra::create(
-            ButtonSprite::create("DECO LEVEL", 100, true, "goldFont.fnt", "GJ_button_01.png", 30.f, 0.6f),
-            this,
-            menu_selector(DecoGeneratorEditorUI::onGenerateDecoration)
-        );
-        auto menu = CCMenu::create();
+        auto size=CCDirector::sharedDirector()->getWinSize();
+        auto button=CCMenuItemSpriteExtra::create(
+            ButtonSprite::create("DECO LEVEL",100,true,"goldFont.fnt","GJ_button_01.png",30.f,.6f),
+            this,menu_selector(DecoGeneratorEditorUI::onGenerate));
+        auto menu=CCMenu::create();
         menu->setPosition(CCPointZero);
-        button->setPosition({winSize.width - 66.f, winSize.height - 48.f});
+        button->setPosition({size.width-66.f,size.height-48.f});
         menu->addChild(button);
-        this->addChild(menu, 100);
+        this->addChild(menu,100);
         return true;
     }
-
-    void onGenerateDecoration(CCObject*) {
-        runDecoration(m_editorLayer);
-    }
+    void onGenerate(CCObject*) { generate(m_editorLayer); }
 };
