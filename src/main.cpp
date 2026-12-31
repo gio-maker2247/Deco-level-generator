@@ -79,68 +79,94 @@ namespace {
     }
 
     void blockArtwork(LevelEditorLayer* e, Target const& t, ccColor3B a,
-                      ccColor3B b, int tier, int& made) {
+                      ccColor3B b, std::string const& style, int tier, int& made) {
         auto add = [&](int id, float x, float y, float sc, float r,
                        ccColor3B color, GLubyte alpha = 235) {
             if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+r, color, alpha)) ++made;
         };
 
-        // Build a small, readable graphic panel on the block face.  All
-        // pieces are vanilla GD decoration objects; none changes collision.
-        // The face texture is kept behind the frame and the accents.
-        add(233, 0, 0, .66f, 0, a, 205);        // decorative light-brick field
-        add(245, 0, 0, .48f, 0, b, 145);       // dark inset texture
+        // These are actual full-face block texture families from GD 2.2,
+        // not tiny centre ornaments.  The first sprite covers the block face;
+        // the next layers create a readable inset/material pattern.
+        int face = 847, inset = 848, detail = 823, outline = 1197;
+        if (style == "Cyberpunk") {
+            face = 1170; inset = 1166; detail = 1196; outline = 1197;
+        } else if (style == "Fantasy") {
+            face = 870; inset = 873; detail = 277; outline = 255;
+        } else if (style == "Anime") {
+            face = 247; inset = 251; detail = 269; outline = 255;
+        } else if (style == "Glow") {
+            face = 1170; inset = 1166; detail = 281; outline = 1196;
+        }
 
-        // Four-sided square-pipe frame, plus separate edge rails.  This
-        // gives the block a designed silhouette instead of a lone center mark.
-        add(240, 0, 0, .82f, 0, b, 245);
-        add(237, 0, 10.5f, .66f, 0, a, 235);
-        add(237, 0, -10.5f, .66f, 0, a, 235);
-        add(237, -10.5f, 0, .66f, 90, a, 235);
-        add(237, 10.5f, 0, .66f, 90, a, 235);
+        // Full block-face material layer and inset texture are the main art,
+        // deliberately scaled to the complete 30-unit block footprint.
+        add(face, 0, 0, 1.00f, 0, a, 255);
+        add(inset, 0, 0, .76f, 0, b, 238);
+        add(detail, 0, 0, .54f, 0, a, 225);
 
-        // Corner brackets and angled highlights are placed around the face,
-        // not stacked into a white square at its centre.
-        add(238, -10, 10, .43f, 0, b);
-        add(238, 10, 10, .43f, 90, b);
-        add(238, 10, -10, .43f, 180, b);
-        add(238, -10, -10, .43f, 270, b);
-        add(227, -7, 7, .36f, 0, a);
-        add(227, 7, 7, .36f, 90, a);
-        add(227, 7, -7, .36f, 180, a);
-        add(227, -7, -7, .36f, 270, a);
+        // A proper double frame, four corner caps and edge seams make the
+        // material read as a designed tile rather than a single white icon.
+        add(outline, 0, 0, .94f, 0, b, 245);
+        add(1246, 0, 0, .78f, 0, a, 230); // four-sided small outline pipe
+        add(1241, -9, 0, .48f, 90, b);
+        add(1241, 9, 0, .48f, 90, b);
+        add(1241, 0, 9, .48f, 0, b);
+        add(1241, 0, -9, .48f, 0, b);
 
-        // A compact center emblem and two side details complete the motif.
-        add(229, 0, 0, .40f, 0, b, 220);
-        add(231, -8, 0, .34f, 0, a, 225);
-        add(231, 8, 0, .34f, 0, b, 225);
+        // Four independent corner highlights and inset rivets.
+        add(227, -10, 10, .34f, 0, a);
+        add(227, 10, 10, .34f, 90, a);
+        add(227, 10, -10, .34f, 180, a);
+        add(227, -10, -10, .34f, 270, a);
+        add(236, -9, 9, .12f, 0, b, 245);
+        add(236, 9, 9, .12f, 0, b, 245);
+        add(236, 9, -9, .12f, 0, b, 245);
+        add(236, -9, -9, .12f, 0, b, 245);
+
+        // Style-specific finishing material: glass/metal, brick, graphic
+        // grid, or neon. These remain passable visual overlays.
+        if (style == "Modern") {
+            add(817, 0, 0, .40f, 0, b, 210);
+            add(848, 0, 0, .34f, 0, a, 180);
+        } else if (style == "Cyberpunk") {
+            add(1162, 0, 0, .62f, 0, b, 245);
+            add(1292, -10, 0, .42f, 90, a, 225);
+            add(1292, 10, 0, .42f, 90, a, 225);
+        } else if (style == "Fantasy") {
+            add(867, 0, 0, .58f, 0, b, 235);
+            add(873, 0, 0, .32f, 0, a, 210);
+        } else if (style == "Anime") {
+            add(254, 0, 0, .68f, 0, b, 215);
+            add(148, 0, 0, .22f, 0, a, 230);
+        } else {
+            add(1196, 0, 0, .76f, 0, b, 235);
+            add(1293, 0, 0, .38f, 0, a, 210);
+        }
 
         if (tier >= 2) {
-            // Featured: layered inner border and a cross-panel texture.
-            add(228, -8, 8, .38f, 0, a);
-            add(228, 8, 8, .38f, 90, b);
-            add(228, 8, -8, .38f, 180, a);
-            add(228, -8, -8, .38f, 270, b);
-            add(157, 0, 0, .34f, 0, a, 170);
-            add(236, 0, 0, .25f, 0, b, 230);
+            // Featured: second material pass and visible panel seams.
+            add(823, -5, 0, .34f, 0, b, 220);
+            add(823, 5, 0, .34f, 0, a, 220);
+            add(237, 0, 0, .42f, 0, b, 220);
+            add(236, 0, 0, .25f, 0, a, 235);
         }
         if (tier >= 3) {
-            // Epic: extra mechanical details aligned to the four edges.
-            add(85, -9, 0, .22f, 0, b, 220);
-            add(87, 9, 0, .22f, 0, a, 220);
-            add(242, 0, 10, .30f, 0, b, 230);
-            add(242, 0, -10, .30f, 180, b, 230);
-            add(241, -10, 0, .38f, 90, a, 225);
-            add(241, 10, 0, .38f, 270, a, 225);
+            // Epic: mechanical side caps and a central medallion.
+            add(817, -9, 0, .28f, 0, b, 235);
+            add(817, 9, 0, .28f, 0, b, 235);
+            add(229, 0, 0, .30f, 0, a, 240);
+            add(87, -10, -10, .18f, 0, b, 225);
+            add(87, 10, 10, .18f, 0, b, 225);
         }
         if (tier >= 4) {
-            // Legendary: a second fine outline and four luminous corner pins.
-            add(240, 0, 0, .98f, 0, a, 150);
-            add(227, -11, 11, .26f, 0, b, 250);
-            add(227, 11, 11, .26f, 90, b, 250);
-            add(227, 11, -11, .26f, 180, b, 250);
-            add(227, -11, -11, .26f, 270, b, 250);
-            add(236, 0, 0, .16f, 0, a, 235);
+            // Legendary: luminous perimeter, extra corner plates and depth.
+            add(1197, 0, 0, 1.08f, 0, a, 190);
+            add(1291, -12, 0, .32f, 90, b, 235);
+            add(1291, 12, 0, .32f, 90, b, 235);
+            add(1291, 0, 12, .32f, 0, b, 235);
+            add(1291, 0, -12, .32f, 0, b, 235);
+            add(236, 0, 0, .15f, 0, b, 245);
         }
     }
 
@@ -226,7 +252,7 @@ namespace {
 
         int made=0, nb=0, ns=0, nr=0;
         for (auto const& t : targets) {
-            if (t.kind==1) { blockArtwork(editor,t,a,b,tier,made); ++nb; }
+            if (t.kind==1) { blockArtwork(editor,t,a,b,style,tier,made); ++nb; }
             if (t.kind==2) { spikeArtwork(editor,t,a,b,tier,made); ++ns; }
             if (t.kind==3) { rampArtwork(editor,t,a,b,tier,made); ++nr; }
         }
