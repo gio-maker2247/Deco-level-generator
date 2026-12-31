@@ -41,9 +41,9 @@ namespace {
             160,161,162,163,164,165,166,167,168,169,
             170,171,172,173,174,175,176,192,193,194,195,196,197,
             207,208,209,210,211,212,213,215,219,220,
-            247,248,249,250,251,252,253,
+            247,248,249,250,251,252,253,254,
             255,256,257,258,259,260,261,263,264,265,266,267,268,
-            269,270,271,272,273,274,275,277,278,279,280,281,282
+            269,270,271,272,274,275
         };
         return std::find(ids.begin(), ids.end(), id) != ids.end();
     }
@@ -85,87 +85,89 @@ namespace {
             if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+r, color, alpha)) ++made;
         };
 
-        // Build the face from actual decorated, coloured GD block families.
-        // Do not use the pale/white generic filler sprites from the previous
-        // pass: every large surface piece below is a real themed block tile.
-        int base = 247, panel = 251, trim = 269;
+        // These are actual coloured, decorated square-block families:
+        // 207 = coloured, 247 = grid, 255 = bevel, 263 = mechanical,
+        // 269 = brick. Avoid transparent/decor-only placeholder IDs.
+        int base = 247, panel = 255, trim = 269;
         if (style == "Cyberpunk") {
-            base = 269; panel = 270; trim = 271;
+            base = 263; panel = 247; trim = 269;
         } else if (style == "Fantasy") {
-            base = 255; panel = 256; trim = 257;
+            base = 255; panel = 247; trim = 207;
         } else if (style == "Anime") {
-            base = 277; panel = 278; trim = 279;
+            base = 269; panel = 255; trim = 247;
         } else if (style == "Glow") {
-            base = 263; panel = 264; trim = 265;
+            base = 207; panel = 263; trim = 255;
         }
 
-        // Coloured block tile as the main face, then a smaller, different
-        // decorated block as an inset. This makes the inserted pieces read
-        // as decorated blocks, not white squares or empty placeholder panels.
-        add(base, 0, 0, 1.00f, 0, a, 255);
-        add(panel, 0, 0, .72f, 0, b, 250);
-        add(trim, 0, 0, .46f, 0, a, 245);
+        // Full-face rated block graphic: a coloured patterned base, inset
+        // material, and a second contrasting tile. All pieces are vanilla
+        // square-block graphics, recoloured to the selected theme.
+        add(base, 0, 0, .96f, 0, a, 255);
+        add(panel, 0, 0, .72f, 0, b, 245);
+        add(trim, 0, 0, .48f, 0, a, 235);
 
-        // Dark/bright frame details are also coloured game decorations.
-        add(240, 0, 0, .92f, 0, b, 245);
-        add(237, 0, 0, .66f, 0, a, 230);
-        add(241, -10, 0, .42f, 90, b);
-        add(241, 10, 0, .42f, 90, b);
-        add(241, 0, 10, .42f, 0, b);
-        add(241, 0, -10, .42f, 0, b);
+        // Designed frame and four edge rails, matching the earlier stable
+        // composition but with the new coloured block-family face underneath.
+        add(240, 0, 0, .88f, 0, b, 245);
+        add(237, 0, 10.5f, .66f, 0, a, 235);
+        add(237, 0, -10.5f, .66f, 0, a, 235);
+        add(237, -10.5f, 0, .66f, 90, a, 235);
+        add(237, 10.5f, 0, .66f, 90, a, 235);
 
-        // Coloured corner plates and rivets.
-        add(227, -10, 10, .30f, 0, a);
-        add(227, 10, 10, .30f, 90, a);
-        add(227, 10, -10, .30f, 180, a);
-        add(227, -10, -10, .30f, 270, a);
-        add(236, -9, 9, .11f, 0, b, 245);
-        add(236, 9, 9, .11f, 0, b, 245);
-        add(236, 9, -9, .11f, 0, b, 245);
-        add(236, -9, -9, .11f, 0, b, 245);
+        // Corner brackets and angled highlights stay around the face.
+        add(238, -10, 10, .43f, 0, b);
+        add(238, 10, 10, .43f, 90, b);
+        add(238, 10, -10, .43f, 180, b);
+        add(238, -10, -10, .43f, 270, b);
+        add(227, -7, 7, .36f, 0, a);
+        add(227, 7, 7, .36f, 90, a);
+        add(227, 7, -7, .36f, 180, a);
+        add(227, -7, -7, .36f, 270, a);
 
-        // Distinct centre motif for each theme, using coloured original
-        // block/deco families rather than plain white filler objects.
-        if (style == "Modern") {
-            add(248, 0, 0, .38f, 0, b, 235);
-            add(249, 0, 0, .22f, 0, a, 235);
-        } else if (style == "Cyberpunk") {
-            add(272, 0, 0, .42f, 0, b, 245);
-            add(273, -9, 0, .30f, 90, a, 235);
-            add(273, 9, 0, .30f, 90, a, 235);
+        // Clear central emblem and side accents instead of a plain white square.
+        if (style == "Cyberpunk") {
+            add(405, 0, 0, .30f, 0, b, 245);
+            add(231, -8, 0, .34f, 0, a, 225);
+            add(231, 8, 0, .34f, 0, b, 225);
         } else if (style == "Fantasy") {
-            add(258, 0, 0, .42f, 0, b, 245);
-            add(259, 0, 0, .25f, 0, a, 235);
+            add(229, 0, 0, .36f, 0, b, 235);
+            add(157, 0, 0, .28f, 0, a, 210);
         } else if (style == "Anime") {
-            add(280, 0, 0, .42f, 0, b, 245);
-            add(281, 0, 0, .24f, 0, a, 235);
+            add(236, 0, 0, .30f, 0, b, 245);
+            add(231, -8, 0, .30f, 0, a, 225);
+            add(231, 8, 0, .30f, 0, b, 225);
+        } else if (style == "Glow") {
+            add(236, 0, 0, .34f, 0, b, 250);
+            add(405, 0, 0, .20f, 0, a, 235);
         } else {
-            add(266, 0, 0, .42f, 0, b, 245);
-            add(267, 0, 0, .24f, 0, a, 235);
+            add(229, 0, 0, .40f, 0, b, 230);
+            add(231, -8, 0, .32f, 0, a, 225);
+            add(231, 8, 0, .32f, 0, b, 225);
         }
 
         if (tier >= 2) {
-            // Featured: layered coloured tile strips and a second emblem.
-            add(panel, -6, 0, .30f, 0, b, 235);
-            add(panel, 6, 0, .30f, 0, a, 235);
-            add(229, 0, 0, .26f, 0, a, 240);
-            add(236, 0, 0, .20f, 0, b, 245);
+            add(228, -8, 8, .38f, 0, a);
+            add(228, 8, 8, .38f, 90, b);
+            add(228, 8, -8, .38f, 180, a);
+            add(228, -8, -8, .38f, 270, b);
+            add(157, 0, 0, .34f, 0, a, 170);
+            add(236, 0, 0, .25f, 0, b, 230);
         }
         if (tier >= 3) {
-            // Epic: extra side plates and detailed corners.
-            add(248, -10, 0, .24f, 0, b, 245);
-            add(248, 10, 0, .24f, 0, b, 245);
-            add(85, -10, -10, .16f, 0, a, 235);
-            add(87, 10, 10, .16f, 0, b, 235);
+            add(85, -9, 0, .22f, 0, b, 220);
+            add(87, 9, 0, .22f, 0, a, 220);
+            add(242, 0, 10, .30f, 0, b, 230);
+            add(242, 0, -10, .30f, 180, b, 230);
+            add(241, -10, 0, .38f, 90, a, 225);
+            add(241, 10, 0, .38f, 270, a, 225);
         }
         if (tier >= 4) {
-            // Legendary: a second coloured perimeter and four luminous caps.
-            add(240, 0, 0, 1.08f, 0, a, 210);
-            add(227, -12, 12, .38f, 0, b, 245);
-            add(227, 12, 12, .38f, 90, b, 245);
-            add(227, 12, -12, .38f, 180, b, 245);
-            add(227, -12, -12, .38f, 270, b, 245);
-            add(236, 0, 0, .15f, 0, b, 245);
+            add(240, 0, 0, .98f, 0, a, 150);
+            add(227, -11, 11, .26f, 0, b, 250);
+            add(227, 11, 11, .26f, 90, b, 250);
+            add(227, 11, -11, .26f, 180, b, 250);
+            add(227, -11, -11, .26f, 270, b, 250);
+            add(236, 0, 0, .16f, 0, a, 235);
         }
     }
 
@@ -218,11 +220,6 @@ namespace {
         auto a = primary(style), b = secondary(style);
         auto original = std::string(editor->m_level->m_levelString.c_str());
 
-        if (mod->getSavedValue<std::string>("last-source", "") == original) {
-            FLAlertLayer::create("DECO LEVEL GENERATOR",
-                "This unchanged layout was already decorated. Avoid generating it twice.", "OK")->show();
-            return;
-        }
         if (mod->getSettingValue<bool>("backup")) {
             mod->setSavedValue<std::string>("original-backup", original);
             mod->setSavedValue<std::string>("original-name",
@@ -247,6 +244,12 @@ namespace {
                 targets.push_back({2,p,obj->getRotation()});
             else if (mod->getSettingValue<bool>("ramps") && isRamp(id))
                 targets.push_back({3,p,obj->getRotation()});
+        }
+
+        if (targets.empty()) {
+            FLAlertLayer::create("DECO LEVEL GENERATOR",
+                "No supported blocks, spikes or ramps were found. Check the decoration toggles and use a level with standard Geometry Dash objects.", "OK")->show();
+            return;
         }
 
         int made=0, nb=0, ns=0, nr=0;
