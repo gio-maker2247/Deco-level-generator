@@ -6,9 +6,9 @@
   },
   "id": "gio-maker2247.deco-level-generator",
   "name": "Deco Level Generator",
-  "version": "v0.6.0",
+  "version": "v0.6.1",
   "developer": "gio-maker2247",
-  "description": "Applies full-face material textures, inset panels and style-specific block surfaces, plus coordinated spike, ramp and background decoration using original Geometry Dash objects.",
+  "description": "Builds themed surfaces from coloured decorated Geometry Dash block tiles, with layered frames, details and coordinated spike, ramp and background decoration.",
   "settings": {
     "general-title": {
       "type": "title",
