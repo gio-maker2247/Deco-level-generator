@@ -85,87 +85,86 @@ namespace {
             if (put(e, id, {t.pos.x+x, t.pos.y+y}, sc, t.rotation+r, color, alpha)) ++made;
         };
 
-        // These are actual full-face block texture families from GD 2.2,
-        // not tiny centre ornaments.  The first sprite covers the block face;
-        // the next layers create a readable inset/material pattern.
-        int face = 847, inset = 848, detail = 823, outline = 1197;
+        // Build the face from actual decorated, coloured GD block families.
+        // Do not use the pale/white generic filler sprites from the previous
+        // pass: every large surface piece below is a real themed block tile.
+        int base = 247, panel = 251, trim = 269;
         if (style == "Cyberpunk") {
-            face = 1170; inset = 1166; detail = 1196; outline = 1197;
+            base = 269; panel = 270; trim = 271;
         } else if (style == "Fantasy") {
-            face = 870; inset = 873; detail = 277; outline = 255;
+            base = 255; panel = 256; trim = 257;
         } else if (style == "Anime") {
-            face = 247; inset = 251; detail = 269; outline = 255;
+            base = 277; panel = 278; trim = 279;
         } else if (style == "Glow") {
-            face = 1170; inset = 1166; detail = 281; outline = 1196;
+            base = 263; panel = 264; trim = 265;
         }
 
-        // Full block-face material layer and inset texture are the main art,
-        // deliberately scaled to the complete 30-unit block footprint.
-        add(face, 0, 0, 1.00f, 0, a, 255);
-        add(inset, 0, 0, .76f, 0, b, 238);
-        add(detail, 0, 0, .54f, 0, a, 225);
+        // Coloured block tile as the main face, then a smaller, different
+        // decorated block as an inset. This makes the inserted pieces read
+        // as decorated blocks, not white squares or empty placeholder panels.
+        add(base, 0, 0, 1.00f, 0, a, 255);
+        add(panel, 0, 0, .72f, 0, b, 250);
+        add(trim, 0, 0, .46f, 0, a, 245);
 
-        // A proper double frame, four corner caps and edge seams make the
-        // material read as a designed tile rather than a single white icon.
-        add(outline, 0, 0, .94f, 0, b, 245);
-        add(1246, 0, 0, .78f, 0, a, 230); // four-sided small outline pipe
-        add(1241, -9, 0, .48f, 90, b);
-        add(1241, 9, 0, .48f, 90, b);
-        add(1241, 0, 9, .48f, 0, b);
-        add(1241, 0, -9, .48f, 0, b);
+        // Dark/bright frame details are also coloured game decorations.
+        add(240, 0, 0, .92f, 0, b, 245);
+        add(237, 0, 0, .66f, 0, a, 230);
+        add(241, -10, 0, .42f, 90, b);
+        add(241, 10, 0, .42f, 90, b);
+        add(241, 0, 10, .42f, 0, b);
+        add(241, 0, -10, .42f, 0, b);
 
-        // Four independent corner highlights and inset rivets.
-        add(227, -10, 10, .34f, 0, a);
-        add(227, 10, 10, .34f, 90, a);
-        add(227, 10, -10, .34f, 180, a);
-        add(227, -10, -10, .34f, 270, a);
-        add(236, -9, 9, .12f, 0, b, 245);
-        add(236, 9, 9, .12f, 0, b, 245);
-        add(236, 9, -9, .12f, 0, b, 245);
-        add(236, -9, -9, .12f, 0, b, 245);
+        // Coloured corner plates and rivets.
+        add(227, -10, 10, .30f, 0, a);
+        add(227, 10, 10, .30f, 90, a);
+        add(227, 10, -10, .30f, 180, a);
+        add(227, -10, -10, .30f, 270, a);
+        add(236, -9, 9, .11f, 0, b, 245);
+        add(236, 9, 9, .11f, 0, b, 245);
+        add(236, 9, -9, .11f, 0, b, 245);
+        add(236, -9, -9, .11f, 0, b, 245);
 
-        // Style-specific finishing material: glass/metal, brick, graphic
-        // grid, or neon. These remain passable visual overlays.
+        // Distinct centre motif for each theme, using coloured original
+        // block/deco families rather than plain white filler objects.
         if (style == "Modern") {
-            add(817, 0, 0, .40f, 0, b, 210);
-            add(848, 0, 0, .34f, 0, a, 180);
+            add(248, 0, 0, .38f, 0, b, 235);
+            add(249, 0, 0, .22f, 0, a, 235);
         } else if (style == "Cyberpunk") {
-            add(1162, 0, 0, .62f, 0, b, 245);
-            add(1292, -10, 0, .42f, 90, a, 225);
-            add(1292, 10, 0, .42f, 90, a, 225);
+            add(272, 0, 0, .42f, 0, b, 245);
+            add(273, -9, 0, .30f, 90, a, 235);
+            add(273, 9, 0, .30f, 90, a, 235);
         } else if (style == "Fantasy") {
-            add(867, 0, 0, .58f, 0, b, 235);
-            add(873, 0, 0, .32f, 0, a, 210);
+            add(258, 0, 0, .42f, 0, b, 245);
+            add(259, 0, 0, .25f, 0, a, 235);
         } else if (style == "Anime") {
-            add(254, 0, 0, .68f, 0, b, 215);
-            add(148, 0, 0, .22f, 0, a, 230);
+            add(280, 0, 0, .42f, 0, b, 245);
+            add(281, 0, 0, .24f, 0, a, 235);
         } else {
-            add(1196, 0, 0, .76f, 0, b, 235);
-            add(1293, 0, 0, .38f, 0, a, 210);
+            add(266, 0, 0, .42f, 0, b, 245);
+            add(267, 0, 0, .24f, 0, a, 235);
         }
 
         if (tier >= 2) {
-            // Featured: second material pass and visible panel seams.
-            add(823, -5, 0, .34f, 0, b, 220);
-            add(823, 5, 0, .34f, 0, a, 220);
-            add(237, 0, 0, .42f, 0, b, 220);
-            add(236, 0, 0, .25f, 0, a, 235);
+            // Featured: layered coloured tile strips and a second emblem.
+            add(panel, -6, 0, .30f, 0, b, 235);
+            add(panel, 6, 0, .30f, 0, a, 235);
+            add(229, 0, 0, .26f, 0, a, 240);
+            add(236, 0, 0, .20f, 0, b, 245);
         }
         if (tier >= 3) {
-            // Epic: mechanical side caps and a central medallion.
-            add(817, -9, 0, .28f, 0, b, 235);
-            add(817, 9, 0, .28f, 0, b, 235);
-            add(229, 0, 0, .30f, 0, a, 240);
-            add(87, -10, -10, .18f, 0, b, 225);
-            add(87, 10, 10, .18f, 0, b, 225);
+            // Epic: extra side plates and detailed corners.
+            add(248, -10, 0, .24f, 0, b, 245);
+            add(248, 10, 0, .24f, 0, b, 245);
+            add(85, -10, -10, .16f, 0, a, 235);
+            add(87, 10, 10, .16f, 0, b, 235);
         }
         if (tier >= 4) {
-            // Legendary: luminous perimeter, extra corner plates and depth.
-            add(1197, 0, 0, 1.08f, 0, a, 190);
-            add(1291, -12, 0, .32f, 90, b, 235);
-            add(1291, 12, 0, .32f, 90, b, 235);
-            add(1291, 0, 12, .32f, 0, b, 235);
-            add(1291, 0, -12, .32f, 0, b, 235);
+            // Legendary: a second coloured perimeter and four luminous caps.
+            add(240, 0, 0, 1.08f, 0, a, 210);
+            add(227, -12, 12, .38f, 0, b, 245);
+            add(227, 12, 12, .38f, 90, b, 245);
+            add(227, 12, -12, .38f, 180, b, 245);
+            add(227, -12, -12, .38f, 270, b, 245);
             add(236, 0, 0, .15f, 0, b, 245);
         }
     }
